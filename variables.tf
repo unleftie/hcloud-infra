@@ -37,15 +37,14 @@ variable "vpn_ports" {
   }
 }
 
-variable "knocking_ports_range" {
-  type        = list(number)
-  default     = [5200, 5300]
+variable "ssh_whitelist_ips" {
+  type        = list(string)
   sensitive   = true
-  description = "Knocking Ports Range"
+  description = "CIDR blocks allowed to access SSH"
 
   validation {
-    condition     = can(regex("^([0-9]{1,5})$", var.knocking_ports_range[0])) && can(regex("^([0-9]{1,5})$", var.knocking_ports_range[1])) && var.knocking_ports_range[0] <= var.knocking_ports_range[1]
-    error_message = "The knocking_ports_range must be a valid range of port numbers."
+    condition     = length(var.ssh_whitelist_ips) > 0 && alltrue([for ip in var.ssh_whitelist_ips : can(cidrhost(ip, 0))])
+    error_message = "The ssh_whitelist_ips must be a non-empty list of valid CIDR blocks."
   }
 }
 

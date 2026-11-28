@@ -51,29 +51,15 @@ resource "hcloud_firewall" "vpn" {
   }
 }
 
-resource "hcloud_firewall" "ssh_knocking" {
-  name   = "${var.service_name}-firewall-ssh-knocking"
+resource "hcloud_firewall" "ssh_whitelist" {
+  name   = "${var.service_name}-firewall-ssh-whitelist"
   labels = var.labels
 
   rule {
     direction  = "in"
     protocol   = "tcp"
-    source_ips = ["0.0.0.0/0", "::/0"]
+    source_ips = var.ssh_whitelist_ips
     port       = "22"
-  }
-
-  rule {
-    direction  = "in"
-    protocol   = "tcp"
-    source_ips = ["0.0.0.0/0", "::/0"]
-    port       = join("-", tolist(var.knocking_ports_range))
-  }
-
-  rule {
-    direction  = "in"
-    protocol   = "udp"
-    source_ips = ["0.0.0.0/0", "::/0"]
-    port       = join("-", tolist(var.knocking_ports_range))
   }
 }
 
